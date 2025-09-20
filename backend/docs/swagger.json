@@ -1,0 +1,221 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "FleetLink API",
+    "version": "1.0.0",
+    "description": "Logistics Vehicle Booking System API documentation"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Vehicles",
+      "description": "Vehicle management APIs"
+    },
+    {
+      "name": "Bookings",
+      "description": "Vehicle booking APIs"
+    }
+  ],
+  "paths": {
+    "/api/vehicles": {
+      "post": {
+        "tags": ["Vehicles"],
+        "summary": "Add a new vehicle",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "capacityKg", "tyres"],
+                "properties": {
+                  "name": { "type": "string", "example": "Toyota Hiace" },
+                  "capacityKg": { "type": "number", "example": 1000 },
+                  "tyres": { "type": "number", "example": 4 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Vehicle added successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Vehicle added successfully",
+                  "data": {
+                    "_id": "64f0d3a4b0d4a1f234567890",
+                    "name": "Toyota Hiace",
+                    "capacityKg": 1000,
+                    "tyres": 4
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+    "/api/vehicles/available": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Get available vehicles",
+        "parameters": [
+          {
+            "name": "capacityRequired",
+            "in": "query",
+            "schema": { "type": "number" },
+            "required": true,
+            "example": 500
+          },
+          {
+            "name": "fromPincode",
+            "in": "query",
+            "schema": { "type": "string" },
+            "required": true,
+            "example": "600001"
+          },
+          {
+            "name": "toPincode",
+            "in": "query",
+            "schema": { "type": "string" },
+            "required": true,
+            "example": "600050"
+          },
+          {
+            "name": "startTime",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "required": true,
+            "example": "2025-09-19T10:00:00Z"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of available vehicles",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Available vehicles fetched successfully",
+                  "data": {
+                    "estimatedRideDurationHours": 1,
+                    "vehicles": [
+                      {
+                        "_id": "64f0d3a4b0d4a1f234567890",
+                        "name": "Toyota Hiace",
+                        "capacityKg": 1000,
+                        "tyres": 4,
+                        "durationInHours": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing query parameters" }
+        }
+      }
+    },
+    "/api/bookings": {
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Create a booking",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["vehicleId", "fromPincode", "toPincode", "startTime", "customerId"],
+                "properties": {
+                  "vehicleId": { "type": "string", "example": "64f0d3a4b0d4a1f234567890" },
+                  "fromPincode": { "type": "string", "example": "600001" },
+                  "toPincode": { "type": "string", "example": "600050" },
+                  "startTime": { "type": "string", "format": "date-time", "example": "2025-09-19T10:00:00Z" },
+                  "customerId": { "type": "string", "example": "user123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booking created successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Booking created successfully",
+                  "data": {
+                    "_id": "64f0d5b1b0d4a1f234567891",
+                    "vehicleId": "64f0d3a4b0d4a1f234567890",
+                    "fromPincode": "600001",
+                    "toPincode": "600050",
+                    "startTime": "2025-09-19T10:00:00Z",
+                    "endTime": "2025-09-19T11:00:00Z",
+                    "customerId": "user123"
+                  }
+                }
+              }
+            }
+          },
+          "409": { "description": "Vehicle already booked" },
+          "404": { "description": "Vehicle not found" }
+        }
+      },
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "Get bookings (filter by user or vehicle)",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "required": false,
+            "example": "user123"
+          },
+          {
+            "name": "vehicleId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "required": false,
+            "example": "64f0d3a4b0d4a1f234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of bookings",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Bookings fetched successfully",
+                  "data": [
+                    {
+                      "_id": "64f0d5b1b0d4a1f234567891",
+                      "vehicleId": "64f0d3a4b0d4a1f234567890",
+                      "fromPincode": "600001",
+                      "toPincode": "600050",
+                      "startTime": "2025-09-19T10:00:00Z",
+                      "endTime": "2025-09-19T11:00:00Z",
+                      "customerId": "user123"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
